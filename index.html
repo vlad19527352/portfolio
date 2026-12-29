@@ -20,10 +20,10 @@
       <p class="eyebrow">Портфолио · 2025—2026</p>
       <h1>Владимир</h1>
       <p class="slogan">«Если проблема не решается,<br>её можно хотя бы красиво структурировать»</p>
-      <p class="hero__lead">Сайты, сервисы заявок, панели для разбора данных и инструменты, которые превращают хаос в понятную структуру. Десять работ — от одностраничных лендингов до фотоархива на S3 и приложения для научного текста.</p>
+      <p class="hero__lead">Сайты, сервисы заявок, панели для разбора данных и инструменты, которые превращают хаос в понятную структуру. Одиннадцать работ — от одностраничных лендингов до фотоархива на S3 и приложения для научного текста.</p>
       <div class="hero__meta">
         <a class="btn btn--ghost" href="https://github.com/vlad19527352" target="_blank" rel="noopener">GitHub · vlad19527352</a>
-        <span class="hero__count">10 работ</span>
+        <span class="hero__count">11 работ</span>
       </div>
     </div>
   </div>
@@ -41,6 +41,7 @@
     <button class="tab" role="tab" id="tab-bankzero" aria-controls="p-bankzero" aria-selected="false" tabindex="-1" data-panel="p-bankzero"><span class="tab__num">08</span><span class="tab__name">Навигатор ZERO</span><span class="tab__year">2026</span></button>
     <button class="tab" role="tab" id="tab-site1205" aria-controls="p-site1205" aria-selected="false" tabindex="-1" data-panel="p-site1205"><span class="tab__num">09</span><span class="tab__name">Дайджест СЗФО</span><span class="tab__year">2026</span></button>
     <button class="tab" role="tab" id="tab-skill" aria-controls="p-skill" aria-selected="false" tabindex="-1" data-panel="p-skill"><span class="tab__num">10</span><span class="tab__name">Telegram-бот</span><span class="tab__year">2025</span></button>
+    <button class="tab" role="tab" id="tab-gateaway" aria-controls="p-gateaway" aria-selected="false" tabindex="-1" data-panel="p-gateaway"><span class="tab__num">11</span><span class="tab__name">Model Gateway · API</span><span class="tab__year">2026</span></button>
   </div>
 </nav>
 
@@ -560,6 +561,58 @@
   </div>
   <h3 class="shots-title">Скриншоты</h3>
   <div class="shots"><p class="muted">Для этого проекта скриншоты не делались: бот требует токен Telegram и ключ Perplexity. Смотрите структуру и код в репозитории.</p></div>
+</section>
+
+<!-- 11 MODEL GATEWAY -->
+<section class="panel" id="p-gateaway" role="tabpanel" aria-labelledby="tab-gateaway" tabindex="0" hidden>
+  <header class="panel__head">
+    <p class="eyebrow">11 · Учебный шлюз к языковым моделям · декабрь 2026</p>
+    <h2>Model Gateway — единый API к двум поставщикам</h2>
+    <p class="lead">FastAPI-сервис, который принимает один общий запрос и передаёт его либо в OpenAI Responses API, либо в Anthropic Messages API. Снаружи всегда один и тот же результат <code>GenerationResult</code>, а разница форматов спрятана в адаптерах.</p>
+    <div class="chips"><span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">Pydantic</span><span class="chip">Uvicorn</span><span class="chip">openai SDK</span><span class="chip">anthropic SDK</span><span class="chip">ProxyAPI</span></div>
+    <div class="links"><a class="btn" href="https://vlad19527352.github.io/gateaway2026/" target="_blank" rel="noopener">Открыть схему проекта</a><a class="btn btn--ghost" href="https://github.com/vlad19527352/gateaway2026" target="_blank" rel="noopener">Репозиторий</a></div>
+  </header>
+  <div class="cards">
+    <article class="card card--full"><h3>Суть работы</h3><p>Учебный шлюз для работы с языковыми моделями: клиент отправляет <code>POST /v1/generate?provider=openai|anthropic</code> с общим запросом (модель, сообщения, лимит токенов), а сервис сам собирает параметры под конкретный внешний API, переводит ошибки библиотек в общие категории и возвращает единый ответ с текстом, статистикой токенов и причиной завершения.</p></article>
+    <article class="card"><h3>Характеристика</h3>
+      <dl class="facts">
+        <div><dt>Тип</dt><dd>HTTP-сервис на FastAPI</dd></div>
+        <div><dt>Стек</dt><dd>Python, FastAPI, Pydantic, Uvicorn</dd></div>
+        <div><dt>Провайдеры</dt><dd>OpenAI (Responses API), Anthropic (Messages API)</dd></div>
+        <div><dt>Маршруты</dt><dd><code>GET /health</code>, <code>POST /v1/generate</code></dd></div>
+        <div><dt>Запуск</dt><dd><code>uvicorn app.main:app --reload</code></dd></div>
+      </dl>
+    </article>
+    <article class="card"><h3>Время исполнения</h3>
+      <p class="big-date">29 декабря 2026</p>
+      <p>Один день: перенос проекта, установка зависимостей, HTTP-слой генерации, проверка обоих путей через Swagger и публикация интерактивной схемы на GitHub Pages.</p>
+    </article>
+    <article class="card card--full"><h3>Что сделано</h3>
+      <ul class="list">
+        <li>Общий контракт: Pydantic-модели <code>GenerationRequest</code> и <code>GenerationResult</code>, иерархия ошибок <code>GatewayError</code> с признаком <code>retryable</code>, протокол адаптера <code>LLMProvider</code>.</li>
+        <li>Два адаптера: <code>OpenAIProvider</code> переводит запрос в Responses API (<code>instructions</code>, <code>input</code>, <code>max_output_tokens</code>), <code>AnthropicProvider</code> — в Messages API (<code>system</code>, <code>messages</code>, <code>max_tokens</code>).</li>
+        <li>Шлюз <code>ModelGateway</code> связывает общий запрос с выбранным адаптером и не знает о клиентских библиотеках.</li>
+        <li>Модуль <code>app/api/routes/generation.py</code>: настройка двух независимых клиентов <code>AsyncOpenAI</code> и <code>AsyncAnthropic</code>, словарь <code>gateways</code>, единое тело ошибки и коды 400 / 503 / 502.</li>
+        <li>Параметр <code>provider</code> ограничен типом <code>Literal["openai", "anthropic"]</code> — неизвестное значение отклоняется с 422 ещё до вызова обработчика.</li>
+        <li>Проверено вживую через Swagger: OpenAI-путь вернул 46/21/67 токенов со статусом <code>completed</code>, Anthropic-путь — 61/31/92 со статусом <code>end_turn</code>.</li>
+        <li>Интерактивная HTML-схема проекта: при наведении на блок открываются файл, описание и код этого участка; опубликована на GitHub Pages.</li>
+      </ul>
+    </article>
+    <article class="card card--full"><h3>Другие особенности</h3>
+      <ul class="list">
+        <li>Ключи и базовые адреса читаются из <code>.env</code>; при нехватке переменных сервис падает при старте, а не на первом платном запросе.</li>
+        <li>Работает и напрямую с OpenAI/Anthropic, и через ProxyAPI — меняется только <code>base_url</code>.</li>
+        <li>Текст ответа Anthropic собирается из блоков <code>type="text"</code>, а <code>total_tokens</code> считается сам — поставщик его не присылает.</li>
+        <li>Секреты не попадают в репозиторий: <code>.env</code> и <code>.venv</code> закрыты <code>.gitignore</code>.</li>
+        <li>Страница-схема самодостаточна: один HTML-файл без внешних зависимостей.</li>
+      </ul>
+    </article>
+  </div>
+  <h3 class="shots-title">Скриншоты</h3>
+  <div class="shots">
+    <figure class="shot shot--wide"><a href="img/projects/gateaway.jpg" data-lightbox><img src="img/projects/gateaway.jpg" alt="Страница проекта Model Gateway: описание и интерактивная схема" loading="lazy"></a><figcaption>Страница проекта: описание и схема</figcaption></figure>
+    <figure class="shot shot--wide"><a href="img/projects/gateaway-scheme.jpg" data-lightbox><img src="img/projects/gateaway-scheme.jpg" alt="Интерактивная схема Model Gateway: наведение на OpenAIProvider открывает код адаптера" loading="lazy"></a><figcaption>Наведение на блок открывает код и описание</figcaption></figure>
+  </div>
 </section>
 
 </main>
