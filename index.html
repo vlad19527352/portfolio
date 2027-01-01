@@ -20,10 +20,10 @@
       <p class="eyebrow">Портфолио · 2025—2026</p>
       <h1>Владимир</h1>
       <p class="slogan">«Если проблема не решается,<br>её можно хотя бы красиво структурировать»</p>
-      <p class="hero__lead">Сайты, сервисы заявок, панели для разбора данных и инструменты, которые превращают хаос в понятную структуру. Одиннадцать работ — от одностраничных лендингов до фотоархива на S3 и приложения для научного текста.</p>
+      <p class="hero__lead">Сайты, сервисы заявок, панели для разбора данных и инструменты, которые превращают хаос в понятную структуру. Двенадцать работ — от одностраничных лендингов до фотоархива на S3 и приложения для научного текста.</p>
       <div class="hero__meta">
         <a class="btn btn--ghost" href="https://github.com/vlad19527352" target="_blank" rel="noopener">GitHub · vlad19527352</a>
-        <span class="hero__count">11 работ</span>
+        <span class="hero__count">12 работ</span>
       </div>
     </div>
   </div>
@@ -42,6 +42,7 @@
     <button class="tab" role="tab" id="tab-site1205" aria-controls="p-site1205" aria-selected="false" tabindex="-1" data-panel="p-site1205"><span class="tab__num">09</span><span class="tab__name">Дайджест СЗФО</span><span class="tab__year">2026</span></button>
     <button class="tab" role="tab" id="tab-skill" aria-controls="p-skill" aria-selected="false" tabindex="-1" data-panel="p-skill"><span class="tab__num">10</span><span class="tab__name">Telegram-бот</span><span class="tab__year">2025</span></button>
     <button class="tab" role="tab" id="tab-gateaway" aria-controls="p-gateaway" aria-selected="false" tabindex="-1" data-panel="p-gateaway"><span class="tab__num">11</span><span class="tab__name">Model Gateway · API</span><span class="tab__year">2026</span></button>
+    <button class="tab" role="tab" id="tab-litellm" aria-controls="p-litellm" aria-selected="false" tabindex="-1" data-panel="p-litellm"><span class="tab__num">12</span><span class="tab__name">LiteLLM Gateway</span><span class="tab__year">2027</span></button>
   </div>
 </nav>
 
@@ -612,6 +613,61 @@
   <div class="shots">
     <figure class="shot shot--wide"><a href="img/projects/gateaway.jpg" data-lightbox><img src="img/projects/gateaway.jpg" alt="Страница проекта Model Gateway: описание и интерактивная схема" loading="lazy"></a><figcaption>Страница проекта: описание и схема</figcaption></figure>
     <figure class="shot shot--wide"><a href="img/projects/gateaway-scheme.jpg" data-lightbox><img src="img/projects/gateaway-scheme.jpg" alt="Интерактивная схема Model Gateway: наведение на OpenAIProvider открывает код адаптера" loading="lazy"></a><figcaption>Наведение на блок открывает код и описание</figcaption></figure>
+  </div>
+</section>
+
+
+<!-- 12 LITELLM GATEWAY -->
+<section class="panel" id="p-litellm" role="tabpanel" aria-labelledby="tab-litellm" tabindex="0" hidden>
+  <header class="panel__head">
+    <p class="eyebrow">12 · Шлюз на LiteLLM Proxy · январь 2027</p>
+    <h2>LiteLLM Gateway — публичное имя модели вместо ключа поставщика</h2>
+    <p class="lead">Учебный шлюз на базе LiteLLM Proxy: один HTTP-сервис на порту 4000 принимает запросы с публичным именем модели <code>support-external</code> и сам превращает их в вызов <code>openai/gpt-6-luna</code> через ProxyAPI. Клиент не знает ни ключа поставщика, ни его адреса.</p>
+    <div class="chips"><span class="chip">Python 3.14</span><span class="chip">LiteLLM Proxy 1.101</span><span class="chip">uv</span><span class="chip">ProxyAPI</span><span class="chip">OpenAI-совместимый API</span><span class="chip">.env</span></div>
+    <div class="links"><a class="btn" href="https://vlad19527352.github.io/gateaway2027/" target="_blank" rel="noopener">Открыть схему проекта</a><a class="btn btn--ghost" href="https://github.com/vlad19527352/gateaway2027" target="_blank" rel="noopener">Репозиторий</a></div>
+  </header>
+  <div class="cards">
+    <article class="card card--full"><h3>Суть работы</h3><p>Шлюз разделяет публичное имя модели и техническую модель поставщика: клиент обращается к <code>support-external</code> по OpenAI-совместимому пути <code>/v1/chat/completions</code>, а <code>config.yaml</code> сопоставляет это имя с <code>openai/gpt-6-luna</code>. Ключ ProxyAPI и его базовый адрес подставляются из <code>.env</code> через <code>os.environ/</code> и в конфиг не попадают.</p></article>
+    <article class="card"><h3>Характеристика</h3>
+      <dl class="facts">
+        <div><dt>Тип</dt><dd>HTTP-шлюз к языковым моделям на LiteLLM Proxy</dd></div>
+        <div><dt>Стек</dt><dd>Python 3.14, LiteLLM Proxy 1.101.0, uv</dd></div>
+        <div><dt>Провайдер</dt><dd>ProxyAPI, модель <code>openai/gpt-6-luna</code></dd></div>
+        <div><dt>Публичное имя</dt><dd><code>support-external</code></dd></div>
+        <div><dt>Маршруты</dt><dd><code>GET /models</code>, <code>POST /v1/chat/completions</code></dd></div>
+        <div><dt>Запуск</dt><dd><code>litellm --config config.yaml --port 4000</code></dd></div>
+      </dl>
+    </article>
+    <article class="card"><h3>Время исполнения</h3>
+      <p class="big-date">1 января 2027</p>
+      <p>Один день: окружение на Python 3.14 через uv, конфиг <code>model_list</code>, проверка запросов (мастер-ключ, лимит токенов, <code>temperature</code>), измерение стоимости и публикация интерактивной схемы на GitHub Pages.</p>
+    </article>
+    <article class="card card--full"><h3>Что сделано</h3>
+      <ul class="list">
+        <li><code>config.yaml</code>: элемент <code>model_list</code> с <code>model_name: support-external</code> → <code>model: openai/openai/gpt-6-luna</code>; ключ и адрес поставщика подставляются через <code>os.environ/PROXYAPI_API_KEY</code> и <code>os.environ/PROXYAPI_BASE_URL</code>.</li>
+        <li><code>general_settings.master_key</code> — административный ключ самого шлюза из <code>LITELLM_MASTER_KEY</code>: без него <code>/models</code> отвечает 500, с ним — 200 и имя развёртывания.</li>
+        <li><code>litellm_settings.num_retries: 0</code> — одна ошибка даёт ровно одну попытку и честный код ответа, без маскировки повторами.</li>
+        <li>Окружение на Python 3.14 через uv: <code>litellm[proxy]==1.101.0</code> требует Python &lt; 3.15, а на Windows нужен <code>PYTHONUTF8=1</code> — иначе баннер падает с <code>UnicodeEncodeError</code> в cp1251.</li>
+        <li><code>paid_check.py</code> — скрипт проверки: шлёт запрос на <code>/v1/chat/completions</code>, печатает код, модель, текст, <code>finish_reason</code> и <code>usage</code>.</li>
+        <li>Проверено вживую: при <code>max_tokens: 16</code> весь бюджет ушёл в <code>reasoning_tokens</code> (<code>finish_reason: length</code>, пустой <code>content</code>), при 300 — <code>finish_reason: stop</code>, ответ <code>delivery</code>, стоимость 0.00588 RUB.</li>
+        <li><code>temperature: 0</code> отклоняется кодом 400 самим LiteLLM: для reasoning-модели допустимо только <code>temperature: 1</code>, ошибка возникает до обращения к поставщику, деньги не списываются.</li>
+        <li>Интерактивная HTML-схема проекта одним файлом: наведение на строку <code>config.yaml</code> открывает пояснение; опубликована на GitHub Pages.</li>
+      </ul>
+    </article>
+    <article class="card card--full"><h3>Другие особенности</h3>
+      <ul class="list">
+        <li>Публичное имя и техническая модель разделены: поставщика можно заменить, не меняя клиентский код.</li>
+        <li>Секреты не хранятся в <code>config.yaml</code>: там только ссылки <code>os.environ/...</code>, значения — в <code>.env</code>, который закрыт <code>.gitignore</code>.</li>
+        <li>Два ключа разделяют роли: клиент знает только ключ LiteLLM, а ключ ProxyAPI остаётся внутри шлюза и расходует баланс только при реальном вызове модели.</li>
+        <li>Стоимость видна в ответе (<code>cost</code>, <code>cost_rub</code>) — расходы считаются без отдельного прайса на стороне клиента.</li>
+        <li>Reasoning-модели тратят бюджет <code>max_tokens</code> на рассуждение: слишком маленький лимит даёт пустой ответ при коде 200.</li>
+      </ul>
+    </article>
+  </div>
+  <h3 class="shots-title">Скриншоты</h3>
+  <div class="shots">
+    <figure class="shot shot--wide"><a href="img/projects/litellm-gateway.jpg" data-lightbox><img src="img/projects/litellm-gateway.jpg" alt="Страница-схема LiteLLM Gateway: схема участников запроса, путь запроса по шагам и config.yaml" loading="lazy"></a><figcaption>Схема проекта: участники запроса, путь запроса и <code>config.yaml</code></figcaption></figure>
+    <figure class="shot shot--wide"><a href="img/projects/litellm-gateway-checks.jpg" data-lightbox><img src="img/projects/litellm-gateway-checks.jpg" alt="Раздел проверок LiteLLM Gateway: мастер-ключ, temperature и измеренные запросы с расходом токенов" loading="lazy"></a><figcaption>Проверки: мастер-ключ, <code>temperature</code> и измеренные запросы</figcaption></figure>
   </div>
 </section>
 
