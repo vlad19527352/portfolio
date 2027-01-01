@@ -639,7 +639,7 @@
     <h2>LiteLLM Gateway — публичное имя модели вместо ключа поставщика</h2>
     <p class="lead">Учебный шлюз на базе LiteLLM Proxy: один HTTP-сервис на порту 4000 принимает запросы с публичным именем модели <code>support-external</code> и сам превращает их в вызов <code>openai/gpt-6-luna</code> через ProxyAPI. Клиент не знает ни ключа поставщика, ни его адреса.</p>
     <div class="chips"><span class="chip">Python 3.14</span><span class="chip">LiteLLM Proxy 1.101</span><span class="chip">uv</span><span class="chip">ProxyAPI</span><span class="chip">OpenAI-совместимый API</span><span class="chip">.env</span></div>
-    <div class="links"><a class="btn" href="https://vlad19527352.github.io/gateaway2027/" target="_blank" rel="noopener">Открыть схему проекта</a><a class="btn btn--ghost" href="https://github.com/vlad19527352/gateaway2027" target="_blank" rel="noopener">Репозиторий</a></div>
+    <div class="links"><a class="btn btn--ghost" href="https://llm.ушаковсветло.рф/health/liveliness" target="_blank" rel="noopener">Живой шлюз</a><a class="btn" href="https://vlad19527352.github.io/gateaway2027/" target="_blank" rel="noopener">Открыть схему проекта</a><a class="btn btn--ghost" href="https://github.com/vlad19527352/gateaway2027" target="_blank" rel="noopener">Репозиторий</a></div>
   </header>
   <div class="cards">
     <article class="card card--full"><h3>Суть работы</h3><p>Шлюз разделяет публичное имя модели и техническую модель поставщика: клиент обращается к <code>support-external</code> по OpenAI-совместимому пути <code>/v1/chat/completions</code>, а <code>config.yaml</code> сопоставляет это имя с <code>openai/gpt-6-luna</code>. Ключ ProxyAPI и его базовый адрес подставляются из <code>.env</code> через <code>os.environ/</code> и в конфиг не попадают.</p></article>
@@ -650,7 +650,7 @@
         <div><dt>Провайдер</dt><dd>ProxyAPI, модель <code>openai/gpt-6-luna</code></dd></div>
         <div><dt>Публичное имя</dt><dd><code>support-external</code></dd></div>
         <div><dt>Маршруты</dt><dd><code>GET /models</code>, <code>POST /v1/chat/completions</code></dd></div>
-        <div><dt>Запуск</dt><dd><code>litellm --config config.yaml --port 4000</code></dd></div>
+        <div><dt>Запуск</dt><dd><code>litellm --config config.yaml --port 4000</code></dd></div><div><dt>Прод</dt><dd><code>https://llm.ушаковсветло.рф</code> — хостинг Reg.ru, Passenger</dd></div>
       </dl>
     </article>
     <article class="card"><h3>Время исполнения</h3>
@@ -666,7 +666,7 @@
         <li><code>paid_check.py</code> — скрипт проверки: шлёт запрос на <code>/v1/chat/completions</code>, печатает код, модель, текст, <code>finish_reason</code> и <code>usage</code>.</li>
         <li>Проверено вживую: при <code>max_tokens: 16</code> весь бюджет ушёл в <code>reasoning_tokens</code> (<code>finish_reason: length</code>, пустой <code>content</code>), при 300 — <code>finish_reason: stop</code>, ответ <code>delivery</code>, стоимость 0.00588 RUB.</li>
         <li><code>temperature: 0</code> отклоняется кодом 400 самим LiteLLM: для reasoning-модели допустимо только <code>temperature: 1</code>, ошибка возникает до обращения к поставщику, деньги не списываются.</li>
-        <li>Интерактивная HTML-схема проекта одним файлом: наведение на строку <code>config.yaml</code> открывает пояснение; опубликована на GitHub Pages.</li>
+        <li>Интерактивная HTML-схема проекта одним файлом: наведение на строку <code>config.yaml</code> открывает пояснение; опубликована на GitHub Pages.</li><li><b>Боевой шлюз.</b> Развёрнут на виртуальном хостинге Reg.ru: Passenger + Python 3.14, HTTPS с Let's Encrypt, домен <code>llm.ушаковсветло.рф</code>. Passenger не запускает ASGI-lifespan, поэтому конфиг грузится вручную через <code>proxy_server.initialize()</code> в <code>passenger_wsgi.py</code>. Ключи без Postgres проверяет <code>custom_auth</code>: master key и отдельный ключ D1. Старый PHP-прокси отключён, <code>client_token</code> отозван.</li>
       </ul>
     </article>
     <article class="card card--full"><h3>Другие особенности</h3>
@@ -686,7 +686,7 @@
         <li><b>Учёт расходов без своего биллинга.</b> В ответе приходят <code>cost</code> и <code>cost_rub</code> — затраты логируются по приложению или пользователю без ручного подсчёта токенов.</li>
         <li><b>Несколько приложений на одном шлюзе.</b> Виртуальные ключи (<code>/key/generate</code>) с лимитами и бюджетами на каждое приложение: D1, Telegram-бот, портфолио — и видно, кто сколько тратит.</li>
         <li><b>Замена самодельного прокси.</b> Для D1 «Научный текст» такой шлюз — более честная замена PHP-прокси на хостинге: единый OpenAI-совместимый формат, токены и стоимость в ответе.</li>
-        <li><b>Что нужно для прода.</b> Сейчас шлюз слушает только <code>127.0.0.1:4000</code>: для реальной работы его выносят на сервер — HTTPS, домен, запуск службой, мастер-ключ в секретах хостинга, клиентам — виртуальные ключи.</li>
+        <li><b>Шлюз в проде.</b> Приложение D1 переключено на <code>https://llm.ушаковсветло.рф/v1</code>: кнопка «Проверить подключение» отвечает, стриминг идёт чанками, все effort-модели и catch-all по id модели проверены (13 из 13 на боевом шлюзе). CORS открыт только для GitHub Pages и локальной разработки.</li>
       </ul>
     </article>
   </div>
