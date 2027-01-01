@@ -175,6 +175,18 @@
       <p class="big-date">27 ноября 2026 — 28 декабря 2026</p>
       <p>Месяц разработки, 21 коммит: от каркаса и диссертационных материалов до автоматической публикации на Pages.</p>
       <p><strong>Ассистент заработал 27 декабря 2026 года</strong> — подключён Perplexity Agent API через собственный прокси на PHP (домен текст.ушаковсветло.рф).</p>
+      <p><strong>1 января 2027 года</strong> — доработка связки «приложение ↔ шлюз»: у провайдера «Свой прокси» модель по умолчанию <code>low</code>, поле Temperature отключено (Agent API его не принимает), тест подключения шлёт <code>max_tokens: 32</code>; сборка опубликована через GitHub Actions (запуск № 21, успешно).</p>
+    </article>
+    <article class="card card--full"><h3>Шлюз к модели (PHP-прокси)</h3>
+      <p>Приложение не обращается к поставщику модели напрямую: между ним и Perplexity Agent API стоит собственный прокси на PHP — один файл <code>index.php</code> в корне домена <code>текст.ушаковсветло.рф</code>. Снаружи он ведёт себя как обычный OpenAI-совместимый API: принимает <code>chat/completions</code> и отвечает потоком <code>data:</code>-строк, а внутри переводит запрос в Agent API и обратно — формат, стриминг, ошибки и расходы.</p>
+      <dl class="facts">
+        <div><dt>Адрес</dt><dd><code>https://текст.ушаковсветло.рф/v1</code></dd></div>
+        <div><dt>Маршруты</dt><dd><code>POST /v1/chat/completions</code>, <code>GET /v1/health</code></dd></div>
+        <div><dt>Формат</dt><dd>OpenAI chat/completions ↔ Perplexity Agent API</dd></div>
+        <div><dt>Модель</dt><dd>уровень <code>low</code> / <code>medium</code> / <code>high</code> или id модели поставщика</dd></div>
+        <div><dt>Секреты</dt><dd>ключ Perplexity — только в <code>config.php</code>, закрытом <code>.htaccess</code></dd></div>
+        <div><dt>Расходы</dt><dd><code>usage.log</code>: время, IP, модель, токены, <code>cost_usd</code></dd></div>
+      </dl>
     </article>
     <article class="card card--full"><h3>Что сделано</h3>
       <ul class="list">
@@ -184,6 +196,9 @@
         <li>«Литература» и «Цитаты»: источники со ссылкой на DOI, привязка цитат к источнику, странице и тегу.</li>
         <li>«Логика» и «Сверка»: каркас проверок и загрузка <code>link_issues.json</code> с ручным разбором — привязать, пометить, вернуть в работу.</li>
         <li>Ассистент: провайдеры OpenAI, Anthropic и Perplexity Agent API через собственный PHP-прокси, отдельная страница настроек, потоковая генерация, стилевой профиль, глоссарий, история обращений. Запуск — 27 декабря 2026 года.</li>
+        <li>Шлюз к модели (PHP-прокси, один файл <code>index.php</code>): принимает <code>POST /v1/chat/completions</code> в формате OpenAI и переводит запрос в Perplexity Agent API (<code>POST https://api.perplexity.ai/v1/agent</code>) — сообщения <code>system</code>/<code>developer</code> становятся <code>instructions</code>, остальные — <code>input[]</code>; уровни <code>fast/low/medium/high/xhigh/ultra</code> уходят как <code>effort</code>, а конкретный id модели — как <code>model</code> с <code>max_steps: 8</code> и инструментом <code>web_search</code>.</li>
+        <li>Поток и учёт в шлюзе: события <code>response.output_text.delta</code> превращаются в SSE-дельты <code>chat/completions</code>, <code>response.completed</code> — в <code>usage</code> (prompt/completion/total) и <code>finish_reason</code> с завершающим <code>[DONE]</code>; если дельт не было, текст берётся из финального <code>response</code>. Ошибки Agent API (401/429/502/504) пробрасываются с телом ответа, расходы пишутся в <code>usage.log</code> (время, IP, модель, токены, <code>cost_usd</code>), а <code>GET /v1/health</code> показывает настройки без секретов — длины и отпечаток токена.</li>
+        <li>Защита шлюза: ключ Perplexity лежит только в <code>config.php</code>, закрытом <code>.htaccess</code> (<code>Require all denied</code>); приложение шлёт общий <code>client_token</code> в заголовке <code>Authorization</code> (правило <code>RewriteCond</code> передаёт его в PHP, дополнительно принимаются <code>X-Api-Key</code> и <code>?token=</code>), таймаут запроса — 180 секунд, <code>set_time_limit(0)</code> и отключённое сжатие, чтобы поток шёл сразу.</li>
         <li>Инструкции ассистента хранятся в IndexedDB (область действия: всегда / действие / раздел): четыре шаблона по умолчанию — роль и научный стиль, объём и структура параграфа, глубина и антиповерхностность, порядок генерации; их можно включать, править, добавлять и сбрасывать к шаблонам.</li>
         <li>Требование объёма: параграф раздела 1000–1500 слов и 6 абзацев по 150–250 слов; счётчик слов и предупреждение при недоборе, кнопка «Продолжить». Проверено: раздел 2.1 — 1238 слов за ~23 секунды.</li>
         <li>Экспорт версии раздела в Word (<code>.docx</code>) вместе со списком источников, без внешних библиотек.</li>
@@ -661,6 +676,17 @@
         <li>Два ключа разделяют роли: клиент знает только ключ LiteLLM, а ключ ProxyAPI остаётся внутри шлюза и расходует баланс только при реальном вызове модели.</li>
         <li>Стоимость видна в ответе (<code>cost</code>, <code>cost_rub</code>) — расходы считаются без отдельного прайса на стороне клиента.</li>
         <li>Reasoning-модели тратят бюджет <code>max_tokens</code> на рассуждение: слишком маленький лимит даёт пустой ответ при коде 200.</li>
+      </ul>
+    </article>
+    <article class="card card--full"><h3>Как использовать практически</h3>
+      <ul class="list">
+        <li><b>Спрятать ключ поставщика от клиента.</b> Ключ ProxyAPI живёт только в <code>.env</code> шлюза, клиент знает лишь <code>LITELLM_MASTER_KEY</code>: при утечке отзывается клиентский ключ, ключ поставщика и биллинг остаются прежними.</li>
+        <li><b>Сменить модель одной строкой.</b> Достаточно поправить <code>model:</code> в <code>config.yaml</code> — все клиенты продолжают слать <code>model: support-external</code>, код приложений не меняется.</li>
+        <li><b>Классификация обращений поддержки.</b> Входящий тикет → один запрос на <code>/v1/chat/completions</code> → метка <code>delivery</code> / <code>refund</code> / <code>payment</code> и маршрутизация на нужную очередь; около 0.00588 RUB за запрос.</li>
+        <li><b>Учёт расходов без своего биллинга.</b> В ответе приходят <code>cost</code> и <code>cost_rub</code> — затраты логируются по приложению или пользователю без ручного подсчёта токенов.</li>
+        <li><b>Несколько приложений на одном шлюзе.</b> Виртуальные ключи (<code>/key/generate</code>) с лимитами и бюджетами на каждое приложение: D1, Telegram-бот, портфолио — и видно, кто сколько тратит.</li>
+        <li><b>Замена самодельного прокси.</b> Для D1 «Научный текст» такой шлюз — более честная замена PHP-прокси на хостинге: единый OpenAI-совместимый формат, токены и стоимость в ответе.</li>
+        <li><b>Что нужно для прода.</b> Сейчас шлюз слушает только <code>127.0.0.1:4000</code>: для реальной работы его выносят на сервер — HTTPS, домен, запуск службой, мастер-ключ в секретах хостинга, клиентам — виртуальные ключи.</li>
       </ul>
     </article>
   </div>
